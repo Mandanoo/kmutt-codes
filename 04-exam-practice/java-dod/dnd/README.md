@@ -8,7 +8,7 @@ Each subfolder represents a separate question set. Repeated filenames such as `Q
 
 | Folder | Notes |
 | --- | --- |
-| `16-jan-26-practice/` | Practice set with reference images, a PDF, and five Java solutions. |
+| `16-jan-26-practice/` | Practice set with reference images and five Java solutions. |
 | `2025-dnd/` | 2025 DND answer code. |
 | `24-may-24-2nd-chance/` | 2nd chance DND answer code from May 24. |
 | `240329-dnd/` | DND practice from 2024-03-29. |

@@ -123,3 +123,10 @@ java -cp out Main
 | `FinanceTracker` | Standalone | Interactive menu loop and dashboard controller |
 | `Main` | Entry point | Wires User and FinanceTracker together |
 
+---
+
+## Project Video
+
+The project demonstration video is stored on Google Drive instead of GitHub to keep the repository lightweight:
+
+https://drive.google.com/file/d/1TfhGtd4Zi38P2r5NkUTxuc_ZckfdxXiJ/view?usp=sharing

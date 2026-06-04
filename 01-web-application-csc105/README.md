@@ -2,6 +2,12 @@
 
 This folder contains CSC105 web application coursework, from static HTML/CSS workshops through React frontends, Express APIs, database/ORM work, authentication, and larger mini-projects.
 
+## Featured Web Projects
+
+- SubSync - full-stack subscription tracking group project: [project repository](https://github.com/FreddieTheObserver/CSC105-G12-TeamSAFF-SubSync)
+- Gumi & Go - CSC105 group web project: [project repository](https://github.com/FreddieTheObserver/CSC105-G12-TeamSAFF-Gumi-Go)
+- CrisisTrade - Hackathon 2026 web project: [project repository](https://github.com/FreddieTheObserver/hackathon-crisistrade)
+
 ## Topic And Project Index
 
 | Path | What It Contains | Main Logic |

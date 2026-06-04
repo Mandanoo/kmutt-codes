@@ -4,7 +4,6 @@ This folder contains DND-style Java answer code for the 16 Jan 26 practice set.
 
 Reference material:
 
-- `README.pdf`
 - `reference/Q1_read.png` to `reference/Q5_read.png`
 
 ## Question 1: Library Publication System

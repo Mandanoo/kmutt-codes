@@ -4,6 +4,14 @@ This repository tracks my coding progress at KMUTT. It contains coursework, prac
 
 This repository is actively updated as I organize old work and add new course materials.
 
+## Featured Projects
+
+| Project | Type | Description | Link |
+| --- | --- | --- | --- |
+| SubSync | CSC105 group project | Full-stack subscription tracking and shared-payment web application. | [Repository](https://github.com/FreddieTheObserver/CSC105-G12-TeamSAFF-SubSync) |
+| Gumi & Go | CSC105 group project | Public teammate repository for a CSC105 web project. | [Repository](https://github.com/FreddieTheObserver/CSC105-G12-TeamSAFF-Gumi-Go) |
+| CrisisTrade | Hackathon 2026 project | First-place Hackathon 2026 project repository | [Repository](https://github.com/FreddieTheObserver/hackathon-crisistrade) |
+
 ## Repository Structure
 
 | Folder | Description |
@@ -12,7 +20,7 @@ This repository is actively updated as I organize old work and add new course ma
 | `02-intro-java-csc122/` | CSC122 introductory Java practice, organized by basics, conditionals, loops, arrays, methods, strings, OOP, and DOD practice. |
 | `03-DS-csc209/` | CSC209 data structures code, including sorting, trees, heaps, linked lists, and data-structure projects. |
 | `04-exam-practice/` | Exam and quiz practice answers, including Java DOD/DND question sets, first-semester practice, and exam-style coding problems. |
-| `docs/` | Supporting materials such as notes, PDFs, screenshots, design files, syllabi, and preserved submission archives. |
+| `docs/` | Supporting materials such as notes, screenshots, design files, syllabi, and reference documents. |
 
 ## Courses Covered
 
