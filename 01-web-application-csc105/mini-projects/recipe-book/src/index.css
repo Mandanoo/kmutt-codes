@@ -1,0 +1,151 @@
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f7f7f7;
+  color: #222;
+}
+
+.page {
+  padding: 24px;
+}
+
+.navbar {
+  height: 20px;
+  display: flex;
+  gap: 16px;
+  background-color: #8a2c2c;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.nav-link {
+  color: white;
+  text-decoration: none;
+}
+
+.active-link {
+  color: #ffd166;
+  font-weight: bold;
+}
+
+.form {
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form input,
+.form select,
+.form textarea {
+  padding: 10px;
+  border: 1px solid #ccc1c1;
+  border-radius: 6px;
+  font-size: 16px;
+  box-sizing: border-box;
+  outline: none;
+  box-shadow: none;
+}
+
+.error-text {
+  color: red;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.success-text {
+  color: green;
+  font-weight: bold;
+  margin-top: 16px;
+}
+
+.recipe-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.recipe-card {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 16px;
+  padding-top: 1px;
+  padding-bottom: 2px;
+  border-radius: 10px;
+}
+
+.filter-row,
+.button-row {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.filter-button {
+  font-size: 16px;
+  padding: 8px 16px;
+  background-color: rgba(236, 92, 92, 0.4);
+  color: black;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.active-filter {
+  background-color: #8a2c2c;
+  color: white;
+}
+
+.button-link,
+.login-button,
+.form-button {
+  display: inline-block;
+  font-size: 16px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.login-button {
+  margin: 12px 0;
+  font-size: 18px;
+  padding: 12px 20px;
+  background-color: #8a2c2c;
+}
+
+.button-link,
+.submit-button {
+  background-color: #6e2424;
+}
+
+.button-link.secondary {
+  background-color: rgba(236, 92, 92, 0.7);
+}
+
+.button-link:hover,
+.login-button:hover,
+.submit-button:hover {
+  background-color: #8a2c2c;
+}
+
+.button-link.secondary:hover,
+.reset-button:hover {
+  background-color: rgba(236, 92, 92, 0.85);
+}
+
+.reset-button {
+  background-color: rgba(236, 92, 92, 0.7);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.helper-text {
+  margin-top: 16px;
+}

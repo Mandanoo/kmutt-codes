@@ -1,0 +1,46 @@
+body {
+    background-color: rgb(42, 39, 52);
+}
+
+.header {
+    color: red;
+    text-align: center;
+}
+
+.table {
+    border: 3px solid black;
+    width: calc(100% - 200px);
+    border-collapse: collapse;
+    background: rgb(245, 245, 206);
+    margin-top: 10px;
+    margin-left: 100px;
+    margin-right: 100px;
+}
+
+
+tr {
+    border: 3px solid black;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: solid;
+    border-color: black;
+    padding: 10px;
+}
+
+
+th {
+    background-color: rgb(180, 249, 180);
+    color: black;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.lunch-break {
+    background-color: lightpink;
+}
+
+.lunch-break td[colspan] {
+    text-align: center;
+}

@@ -1,0 +1,15 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+# Local SQLite database files
+dev.db
+dev.db-journal
+dev.db-shm
+dev.db-wal
+
+server/uploads/receipts/*
+!server/uploads/receipts/.gitkeep
+
+
+/src/generated/prisma

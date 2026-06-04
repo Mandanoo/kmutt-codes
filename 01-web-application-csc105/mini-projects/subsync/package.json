@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "dev": "npm --prefix server run dev & npm --prefix client run dev",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "setup:server": "npm --prefix server run db:setup"
+  },
+  "dependencies": {
+    "react-router-dom": "^7.13.1"
+  }
+}

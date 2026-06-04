@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+bin/
+
+# Environment and local database files
+.env
+.env.*
+!.env.example
+!.env.*.example
+dev.db
+dev.db.backup
+
+# OS/editor files
+desktop.ini
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*~
+.LCK*

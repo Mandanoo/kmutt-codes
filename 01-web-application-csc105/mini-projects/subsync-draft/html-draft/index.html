@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubScript - Subscription Management Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0f172a;
+            --bg-slate: #1e293b;
+            --accent-purple: #6366f1;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 84px;
+            --content-max-width: 1180px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            text-rendering: optimizeSpeed;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            top: -50%;
+            left: -50%;
+            animation: float 20s infinite ease-in-out;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* Layout Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            overflow: visible;
+            transition: width 0.3s ease, padding 0.3s ease, transform 0.3s ease;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 28px;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateX(2px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .sidebar-toggle svg {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-toggle.is-collapsed svg {
+            transform: rotate(180deg);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+        }
+
+        .logo-text {
+            overflow: hidden;
+            transition: opacity 0.2s ease, max-width 0.3s ease;
+            max-width: 240px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            position: relative;
+            overflow: visible;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            transform: translateX(5px);
+            will-change: transform;
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--text-primary);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            opacity: 0.7;
+            flex: 0 0 auto;
+        }
+
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+
+        .nav-label {
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 200px;
+            transition: opacity 0.2s ease, max-width 0.3s ease, transform 0.2s ease;
+        }
+
+        .app-container.sidebar-collapsed .sidebar {
+            width: var(--sidebar-collapsed-width);
+            padding: 2rem 1rem;
+        }
+
+        .app-container.sidebar-collapsed .logo {
+            justify-content: center;
+        }
+
+        .app-container.sidebar-collapsed .logo-text {
+            opacity: 0;
+            max-width: 0;
+            transform: translateX(-8px);
+        }
+
+        .app-container.sidebar-collapsed .nav-item {
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .app-container.sidebar-collapsed .nav-item:hover {
+            transform: none;
+        }
+
+        .app-container.sidebar-collapsed .nav-label {
+            opacity: 0;
+            max-width: 0;
+            transform: translateX(-8px);
+            pointer-events: none;
+        }
+
+        .app-container.sidebar-collapsed .nav-item::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .app-container.sidebar-collapsed .nav-item:hover::after {
+            opacity: 1;
+        }
+
+        .user-name {
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 200px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: opacity 0.2s ease, max-width 0.3s ease, transform 0.2s ease;
+        }
+
+        .app-container.sidebar-collapsed .user-profile {
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .app-container.sidebar-collapsed .user-name {
+            opacity: 0;
+            max-width: 0;
+            transform: translateX(-8px);
+            pointer-events: none;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            padding: 2rem;
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: var(--content-max-width);
+            margin: 0 auto;
+        }
+
+        .app-container.sidebar-collapsed .main-content {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100% - var(--sidebar-collapsed-width));
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(99, 102, 241, 0.35);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Digital Twin Robot Section */
+        .robot-section {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .robot-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        /* 3D Robot CSS Construction */
+        .robot-mascot {
+            position: relative;
+            width: 200px;
+            height: 240px;
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.5));
+            transition: transform 0.3s ease;
+        }
+
+        .robot-mascot:hover {
+            transform: scale(1.05);
+        }
+
+        .robot-head {
+            width: 120px;
+            height: 100px;
+            background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 50%, #94a3b8 100%);
+            border-radius: 24px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                0 10px 20px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .robot-face {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 40px;
+            background: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .robot-visor {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+            opacity: 0.9;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+            animation: visor-glow 3s ease-in-out infinite;
+            position: relative;
+            will-change: opacity, box-shadow;
+        }
+
+        @keyframes visor-glow {
+            0%, 100% { opacity: 0.9; box-shadow: 0 0 20px rgba(59, 130, 246, 0.6); }
+            50% { opacity: 1; box-shadow: 0 0 30px rgba(59, 130, 246, 0.9); }
+        }
+
+        .robot-visor.alert {
+            background: linear-gradient(90deg, #ef4444 0%, #f87171 50%, #ef4444 100%);
+            animation: alert-pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes alert-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+            50% { opacity: 0.7; box-shadow: 0 0 40px rgba(239, 68, 68, 1); }
+        }
+
+        .robot-body {
+            width: 100px;
+            height: 120px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+            border-radius: 20px;
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .robot-chest {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .chest-light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: blink 2s infinite;
+            will-change: opacity;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .robot-arm-left, .robot-arm-right {
+            width: 30px;
+            height: 80px;
+            background: linear-gradient(135deg, #cbd5e1 0%, #64748b 100%);
+            border-radius: 15px;
+            position: absolute;
+            top: 100px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .robot-arm-left {
+            left: 20px;
+            transform: rotate(20deg);
+            transform-origin: top center;
+        }
+
+        .robot-arm-right {
+            right: 20px;
+            transform: rotate(-20deg);
+            transform-origin: top center;
+            animation: wave 3s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(-40deg); }
+        }
+
+        /* Red Flag for Alerts */
+        .alert-flag {
+            position: absolute;
+            top: 60px;
+            right: -20px;
+            width: 60px;
+            height: 80px;
+            opacity: 0;
+            transform: scale(0) rotate(-10deg);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 4px 8px rgba(239, 68, 68, 0.5));
+            z-index: 20;
+            will-change: transform, opacity;
+        }
+
+        .alert-flag.show {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            animation: flag-wave 2s ease-in-out infinite;
+        }
+
+        @keyframes flag-wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        .flag-pole {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+            border-radius: 2px;
+        }
+
+        .flag-cloth {
+            position: absolute;
+            left: 4px;
+            top: 0;
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            clip-path: polygon(0 0, 100% 0, 80% 50%, 100% 100%, 0 100%);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .flag-cloth::after {
+            content: '!';
+            position: absolute;
+            top: 50%;
+            left: 40%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .robot-status {
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge.normal {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-badge.alert {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            animation: pulse-alert 2s infinite;
+        }
+
+        @keyframes pulse-alert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+
+        .status-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .status-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Subscription Cards */
+        .subscriptions-panel {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .subscription-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sub-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            contain: layout style;
+        }
+
+        .sub-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .sub-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--accent-color, #6366f1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sub-card:hover::before {
+            opacity: 1;
+        }
+
+        .sub-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--icon-bg, rgba(255, 255, 255, 0.1));
+        }
+
+        .sub-info {
+            flex: 1;
+        }
+
+        .sub-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sub-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .sub-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge-split {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-student {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .sub-progress {
+            width: 120px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color, #6366f1), #818cf8);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .progress-text {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .sub-price {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        /* Budget Widget */
+        .budget-widget {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .burn-rate-chart {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 1.5rem 0;
+        }
+
+        .chart-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 12;
+        }
+
+        .chart-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 565;
+            stroke-dashoffset: 141;
+            transition: stroke-dashoffset 0.5s ease;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .chart-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chart-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .budget-stats {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            contain: layout style;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Split Pay Section */
+        .split-pay-panel {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+            margin-top: 2rem;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .split-card {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .split-card::before {
+            content: '👥';
+            position: absolute;
+            right: -10px;
+            top: -10px;
+            font-size: 4rem;
+            opacity: 0.1;
+        }
+
+        .split-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .split-title {
+            font-weight: 600;
+        }
+
+        .split-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+
+        .split-members {
+            display: flex;
+            gap: -0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: 2px solid var(--bg-slate);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: -0.5rem;
+        }
+
+        .member-avatar:first-child {
+            margin-left: 0;
+        }
+
+        /* 404 Page */
+        .error-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .error-page.active {
+            display: flex;
+        }
+
+        .lost-robot {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            margin-bottom: 2rem;
+            animation: float-lost 6s ease-in-out infinite;
+        }
+
+        @keyframes float-lost {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .error-code {
+            font-size: 6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-desc {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin-bottom: 2rem;
+        }
+
+        .home-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        /* View Management */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: var(--sidebar-width);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .app-container.sidebar-collapsed .sidebar {
+                width: var(--sidebar-width);
+                padding: 2rem;
+            }
+
+            .app-container.sidebar-collapsed .logo {
+                justify-content: flex-start;
+            }
+
+            .app-container.sidebar-collapsed .logo-text,
+            .app-container.sidebar-collapsed .nav-label,
+            .app-container.sidebar-collapsed .user-name {
+                opacity: 1;
+                max-width: 240px;
+                transform: none;
+                pointer-events: auto;
+            }
+
+            .app-container.sidebar-collapsed .nav-item {
+                justify-content: flex-start;
+                padding: 1rem 1.25rem;
+            }
+
+            .app-container.sidebar-collapsed .nav-item::after {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1rem;
+            }
+
+            .menu-btn {
+                display: flex;
+            }
+            
+            .robot-container {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Utility / structural classes replacing inline styles */
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .sub-share-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-count-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .chest-light:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .stat-value--green { color: #34d399; }
+        .stat-value--amber { color: #fbbf24; }
+
+        .view-heading {
+            margin-bottom: 1.5rem;
+        }
+
+        .view-subtext {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .view-subtext--sm {
+            color: var(--text-secondary);
+        }
+
+        .split-pay-panel--flush {
+            margin-top: 0;
+        }
+
+        .svg-full {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Named avatar gradient variants */
+        .avatar-pink   { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .avatar-green  { background: linear-gradient(135deg, #10b981, #34d399); }
+        .avatar-amber  { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .avatar-violet { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+        .avatar-red    { background: linear-gradient(135deg, #ef4444, #f87171); }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div class="app-container">
+        <!-- Glassmorphism Sidebar -->
+        <nav class="sidebar">
+            <button class="sidebar-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+            </button>
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="logo-text">SubScript</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" data-label="Dashboard" onclick="router.navigate('dashboard')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span class="nav-label">Dashboard</span>
+                </li>
+                <li class="nav-item" data-label="Split-Pay" onclick="router.navigate('split-pay')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="nav-label">Split-Pay</span>
+                </li>
+                <li class="nav-item" data-label="Reminders" onclick="router.navigate('reminders')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="nav-label">Reminders</span>
+                </li>
+                <li class="nav-item" data-label="Settings" onclick="router.navigate('settings')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="nav-label">Settings</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">JD</div>
+                    <span class="user-name">John Doe</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-container">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-btn" type="button" aria-label="Toggle menu" title="Menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M3 6h18"></path>
+                            <path d="M3 12h18"></path>
+                            <path d="M3 18h18"></path>
+                        </svg>
+                    </button>
+                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="add-btn" onclick="app.addSubscription()" title="Add Subscription">+</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-section active">
+                <!-- Digital Twin Robot -->
+                <div class="robot-section">
+                    <div class="robot-container">
+                        <div class="robot-mascot" id="robot-mascot">
+                            <div class="robot-head">
+                                <div class="robot-face">
+                                    <div class="robot-visor" id="robot-visor"></div>
+                                </div>
+                            </div>
+                            <div class="robot-body">
+                                <div class="robot-chest">
+                                    <div class="chest-light"></div>
+                                    <div class="chest-light"></div>
+                                </div>
+                            </div>
+                            <div class="robot-arm-left"></div>
+                            <div class="robot-arm-right"></div>
+                            
+                            <!-- Red Flag Alert -->
+                            <div class="alert-flag" id="alert-flag">
+                                <div class="flag-pole"></div>
+                                <div class="flag-cloth"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="robot-status">
+                            <span class="status-badge normal" id="status-badge">System Normal</span>
+                            <h2 class="status-title" id="status-title">All Subscriptions Active</h2>
+                            <p class="status-desc" id="status-desc">
+                                Your Digital Twin is monitoring 4 active subscriptions. 
+                                No immediate action required. Budget utilization at 75%.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Subscription Cards -->
+                    <div class="subscriptions-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">Active Subscriptions</h3>
+                            <span class="sub-count-text">4 active</span>
+                        </div>
+                        
+                        <div class="subscription-list" id="subscription-list">
+                            <!-- Cards injected by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Budget Widget -->
+                    <div class="budget-widget">
+                        <h3 class="panel-title">Monthly Burn Rate</h3>
+                        
+                        <div class="burn-rate-chart">
+                            <svg class="chart-svg" viewBox="0 0 200 200">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#6366f1" />
+                                        <stop offset="100%" stop-color="#3b82f6" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="chart-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="chart-progress" id="budget-circle" cx="100" cy="100" r="90"></circle>
+                            </svg>
+                            <div class="chart-center">
+                                <div class="chart-value" id="budget-percent">75%</div>
+                                <div class="chart-label">$22.50 / $30</div>
+                            </div>
+                        </div>
+                        
+                        <div class="budget-stats">
+                            <div class="stat-box">
+                                <div class="stat-value stat-value--green">$7.50</div>
+                                <div class="stat-label">Remaining</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value stat-value--amber">5 days</div>
+                                <div class="stat-label">Until Reset</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Pay Section -->
+                <div class="split-pay-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Split-Pay Active</h3>
+                        <span class="sub-count-text">2 shared subscriptions</span>
+                    </div>
+                    
+                    <div class="split-grid">
+                        <div class="split-card">
+                            <div class="split-header">
+                                <span class="split-title">Netflix Premium</span>
+                                <span class="split-amount">$5.50</span>
+                            </div>
+                            <p class="sub-share-text">Your share (4 people)</p>
+                            <div class="split-members">
+                                <div class="member-avatar">JD</div>
+                                <div class="member-avatar avatar-pink">AS</div>
+                                <div class="member-avatar avatar-green">MK</div>
+                                <div class="member-avatar avatar-amber">+1</div>
+                            </div>
+                        </div>
+                        
+                        <div class="split-card">
+                            <div class="split-header">
+                                <span class="split-title">Spotify Family</span>
+                                <span class="split-amount">$4.25</span>
+                            </div>
+                            <p class="sub-share-text">Your share (3 people)</p>
+                            <div class="split-members">
+                                <div class="member-avatar">JD</div>
+                                <div class="member-avatar avatar-violet">RL</div>
+                                <div class="member-avatar avatar-red">TM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Split Pay View -->
+            <section id="split-pay-view" class="view-section">
+                <div class="split-pay-panel split-pay-panel--flush">
+                    <h2 class="panel-title view-heading">Manage Split Payments</h2>
+                    <p class="view-subtext">
+                        Share subscription costs with roommates and friends. 
+                        Automatic bill splitting and payment reminders.
+                    </p>
+                    <div class="split-grid" id="split-pay-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reminders View -->
+            <section id="reminders-view" class="view-section">
+                <div class="subscriptions-panel">
+                    <h2 class="panel-title view-heading">Upcoming Renewals</h2>
+                    <div id="reminders-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view-section">
+                <div class="subscriptions-panel">
+                    <h2 class="panel-title view-heading">Settings</h2>
+                    <p class="view-subtext--sm">Configure your notification preferences and budget limits.</p>
+                </div>
+            </section>
+
+            <!-- 404 Error Page -->
+            <section id="error-view" class="view-section error-page">
+                <div class="lost-robot">
+                    <svg viewBox="0 0 200 240" class="svg-full">
+                        <!-- Lost Robot SVG -->
+                        <defs>
+                            <linearGradient id="robotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e2e8f0" />
+                                <stop offset="100%" stop-color="#94a3b8" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Body -->
+                        <rect x="50" y="100" width="100" height="120" rx="20" fill="url(#robotGrad)" opacity="0.6"/>
+                        <!-- Head -->
+                        <rect x="60" y="40" width="80" height="70" rx="15" fill="url(#robotGrad)" opacity="0.6"/>
+                        <!-- Visor (dimmed) -->
+                        <rect x="70" y="65" width="60" height="25" rx="5" fill="#1e293b"/>
+                        <!-- Arms (drooping) -->
+                        <rect x="20" y="110" width="25" height="80" rx="12" fill="url(#robotGrad)" opacity="0.6" transform="rotate(20 32 150)"/>
+                        <rect x="155" y="110" width="25" height="80" rx="12" fill="url(#robotGrad)" opacity="0.6" transform="rotate(-20 167 150)"/>
+                        <!-- Question marks -->
+                        <text x="100" y="30" text-anchor="middle" fill="#6366f1" font-size="24" font-weight="bold">?</text>
+                    </svg>
+                </div>
+                <div class="error-code">404</div>
+                <h2 class="error-title">Robot Lost in Space</h2>
+                <p class="error-desc">
+                    The page you're looking for doesn't exist. 
+                    Your Digital Twin can't find this route in the navigation matrix.
+                </p>
+                <button class="home-btn" onclick="router.navigate('dashboard')">Return to Dashboard</button>
+            </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Application State Management
+        const store = {
+            state: {
+                subscriptions: [
+                    {
+                        id: 1,
+                        name: 'Netflix',
+                        price: 15.49,
+                        daysLeft: 5,
+                        totalDays: 30,
+                        color: '#e50914',
+                        icon: '🎬',
+                        split: true,
+                        studentDiscount: false
+                    },
+                    {
+                        id: 2,
+                        name: 'Spotify',
+                        price: 9.99,
+                        daysLeft: 12,
+                        totalDays: 30,
+                        color: '#1db954',
+                        icon: '🎵',
+                        split: true,
+                        studentDiscount: true
+                    },
+                    {
+                        id: 3,
+                        name: 'Canva Pro',
+                        price: 12.99,
+                        daysLeft: 18,
+                        totalDays: 30,
+                        color: '#00c4cc',
+                        icon: '🎨',
+                        split: false,
+                        studentDiscount: true
+                    },
+                    {
+                        id: 4,
+                        name: 'Notion',
+                        price: 8.00,
+                        daysLeft: 25,
+                        totalDays: 30,
+                        color: '#000000',
+                        icon: '📝',
+                        split: false,
+                        studentDiscount: true
+                    }
+                ],
+                budget: {
+                    limit: 30,
+                    spent: 22.50
+                },
+                currentView: 'dashboard'
+            },
+            
+            getUrgentSubscriptions() {
+                return this.state.subscriptions.filter(sub => sub.daysLeft <= 7);
+            },
+            
+            updateBudget(spent) {
+                this.state.budget.spent = spent;
+                this.notify('budgetUpdated');
+            },
+            
+            listeners: {},
+            
+            subscribe(event, callback) {
+                if (!this.listeners[event]) this.listeners[event] = [];
+                this.listeners[event].push(callback);
+            },
+            
+            notify(event) {
+                if (this.listeners[event]) {
+                    this.listeners[event].forEach(cb => cb());
+                }
+            }
+        };
+
+        // Router for SPA Navigation
+        const router = {
+            routes: ['dashboard', 'split-pay', 'reminders', 'settings'],
+            
+            navigate(view) {
+                // Update sidebar active state
+                document.querySelectorAll('.nav-item').forEach((item, index) => {
+                    item.classList.toggle('active', this.routes[index] === view);
+                });
+                
+                // Hide all views
+                document.querySelectorAll('.view-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show target view or 404
+                const targetView = document.getElementById(`${view}-view`);
+                const pageTitle = document.getElementById('page-title');
+                
+                if (targetView) {
+                    targetView.classList.add('active');
+                    pageTitle.textContent = view.charAt(0).toUpperCase() + view.slice(1).replace('-', ' ');
+                    store.state.currentView = view;
+                    
+                    // Special handling for different views
+                    if (view === 'split-pay') this.loadSplitPayView();
+                    if (view === 'reminders') this.loadRemindersView();
+                } else {
+                    document.getElementById('error-view').classList.add('active');
+                    pageTitle.textContent = 'Page Not Found';
+                }
+                
+                // Update URL without reloading (optional enhancement)
+                window.history.pushState({}, '', `#${view}`);
+
+                // Close sidebar on mobile after navigation
+                if (window.ui && window.ui.closeSidebarOnMobile) window.ui.closeSidebarOnMobile();
+            },
+            
+            loadSplitPayView() {
+                const grid = document.getElementById('split-pay-grid');
+                const splitSubs = store.state.subscriptions.filter(s => s.split);
+                
+                grid.innerHTML = splitSubs.map(sub => `
+                    <div class="split-card">
+                        <div class="split-header">
+                            <span class="split-title">${sub.name}</span>
+                            <span class="split-amount">$${(sub.price / 2).toFixed(2)}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Your 50% share</p>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                            <button style="background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: #818cf8; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; width: 100%;">
+                                Manage Split
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            
+            loadRemindersView() {
+                const list = document.getElementById('reminders-list');
+                const sorted = [...store.state.subscriptions].sort((a, b) => a.daysLeft - b.daysLeft);
+                
+                list.innerHTML = sorted.map(sub => `
+                    <div class="sub-card" style="margin-bottom: 1rem;">
+                        <div class="sub-icon" style="--icon-bg: ${sub.color}20;">${sub.icon}</div>
+                        <div class="sub-info">
+                            <div class="sub-name">${sub.name}</div>
+                            <div class="sub-meta">Renews in ${sub.daysLeft} days</div>
+                        </div>
+                        <div class="sub-price">$${sub.price}</div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        const ui = {
+            initSidebar() {
+                this.appContainer = document.querySelector('.app-container');
+                this.sidebar = document.querySelector('.sidebar');
+                this.sidebarToggle = document.querySelector('.sidebar-toggle');
+                this.menuBtn = document.querySelector('.menu-btn');
+
+                const isCollapsed = localStorage.getItem('sidebarCollapsed') === '1';
+                if (isCollapsed) this.appContainer.classList.add('sidebar-collapsed');
+                this.syncSidebarToggle();
+
+                if (this.sidebarToggle) {
+                    this.sidebarToggle.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.toggleSidebar();
+                    });
+                }
+
+                if (this.menuBtn) {
+                    this.menuBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.toggleSidebar();
+                    });
+                }
+
+                // Click outside to close (mobile)
+                document.addEventListener('click', (e) => {
+                    if (!this.isMobile()) return;
+                    if (!this.sidebar || !this.sidebar.classList.contains('open')) return;
+                    if (this.sidebar.contains(e.target)) return;
+                    if (this.menuBtn && this.menuBtn.contains(e.target)) return;
+                    this.sidebar.classList.remove('open');
+                });
+
+                window.addEventListener('resize', () => this.onResize());
+                this.onResize();
+            },
+
+            isMobile() {
+                return window.matchMedia('(max-width: 768px)').matches;
+            },
+
+            onResize() {
+                if (!this.sidebar) return;
+                if (this.isMobile()) {
+                    // Always use the full sidebar on mobile (off-canvas)
+                    this.sidebar.classList.remove('open');
+                    this.syncSidebarToggle();
+                    return;
+                }
+
+                // Desktop: ensure off-canvas class is cleared
+                this.sidebar.classList.remove('open');
+                this.syncSidebarToggle();
+            },
+
+            toggleSidebar() {
+                if (!this.sidebar || !this.appContainer) return;
+
+                if (this.isMobile()) {
+                    this.sidebar.classList.toggle('open');
+                    return;
+                }
+
+                this.appContainer.classList.toggle('sidebar-collapsed');
+                localStorage.setItem(
+                    'sidebarCollapsed',
+                    this.appContainer.classList.contains('sidebar-collapsed') ? '1' : '0'
+                );
+                this.syncSidebarToggle();
+            },
+
+            closeSidebarOnMobile() {
+                if (this.isMobile() && this.sidebar) this.sidebar.classList.remove('open');
+            },
+
+            syncSidebarToggle() {
+                if (!this.sidebarToggle || !this.appContainer) return;
+                const collapsed = this.appContainer.classList.contains('sidebar-collapsed') && !this.isMobile();
+                const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+                this.sidebarToggle.setAttribute('aria-label', label);
+                this.sidebarToggle.title = label;
+                this.sidebarToggle.classList.toggle('is-collapsed', collapsed);
+            }
+        };
+
+        // Main Application Logic
+        const app = {
+            init() {
+                // Cache frequently accessed DOM elements once
+                this._els = {
+                    robotVisor:   document.getElementById('robot-visor'),
+                    alertFlag:    document.getElementById('alert-flag'),
+                    statusBadge:  document.getElementById('status-badge'),
+                    statusTitle:  document.getElementById('status-title'),
+                    statusDesc:   document.getElementById('status-desc'),
+                    budgetCircle: document.getElementById('budget-circle'),
+                    budgetPct:    document.getElementById('budget-percent'),
+                    subList:      document.getElementById('subscription-list'),
+                };
+
+                this.renderSubscriptions();
+                this.updateRobotMood();
+                this.setupEventListeners();
+                ui.initSidebar();
+
+                // Poll for urgent changes only while the tab is visible
+                this._interval = setInterval(() => this.updateRobotMood(), 5000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        clearInterval(this._interval);
+                    } else {
+                        this.updateRobotMood();
+                        this._interval = setInterval(() => this.updateRobotMood(), 5000);
+                    }
+                });
+            },
+            
+            renderSubscriptions() {
+                const list = this._els ? this._els.subList : document.getElementById('subscription-list');
+                list.innerHTML = store.state.subscriptions.map(sub => {
+                    const progress = (sub.daysLeft / sub.totalDays) * 100;
+                    const isUrgent = sub.daysLeft <= 7;
+                    
+                    return `
+                        <div class="sub-card" style="--accent-color: ${sub.color};">
+                            <div class="sub-icon" style="--icon-bg: ${sub.color}20; color: ${sub.color};">
+                                ${sub.icon}
+                            </div>
+                            <div class="sub-info">
+                                <div class="sub-name">
+                                    ${sub.name}
+                                    ${sub.studentDiscount ? '<span class="badge badge-student">✨ Student</span>' : ''}
+                                    ${sub.split ? '<span class="badge badge-split">👥 Split</span>' : ''}
+                                </div>
+                                <div class="sub-meta">$${sub.price}/month • Next billing in ${sub.daysLeft} days</div>
+                            </div>
+                            <div class="sub-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%; background: ${isUrgent ? '#ef4444' : ''}; box-shadow: ${isUrgent ? '0 0 10px rgba(239, 68, 68, 0.5)' : ''};"></div>
+                                </div>
+                                <div class="progress-text" style="color: ${isUrgent ? '#f87171' : ''}; font-weight: ${isUrgent ? '600' : ''};">
+                                    ${isUrgent ? '⚠️ ' : ''}${sub.daysLeft} days left
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+            
+            updateRobotMood() {
+                const urgent = store.getUrgentSubscriptions();
+                const { robotVisor, alertFlag, statusBadge, statusTitle, statusDesc, budgetCircle } = this._els;
+                
+                if (urgent.length > 0) {
+                    // Alert State
+                    robotVisor.classList.add('alert');
+                    alertFlag.classList.add('show');
+                    statusBadge.className = 'status-badge alert';
+                    statusBadge.textContent = '⚠️ Action Required';
+                    statusTitle.textContent = `${urgent.length} Subscription${urgent.length > 1 ? 's' : ''} Ending Soon`;
+                    statusDesc.innerHTML = `
+                        <strong style="color: #f87171;">${urgent.map(s => s.name).join(', ')}</strong> 
+                        will renew within 7 days. Total impact: $${urgent.reduce((a, s) => a + s.price, 0).toFixed(2)}.
+                    `;
+                    
+                    // Update budget chart to warning color
+                    budgetCircle.style.stroke = '#ef4444';
+                } else {
+                    // Normal State
+                    robotVisor.classList.remove('alert');
+                    alertFlag.classList.remove('show');
+                    statusBadge.className = 'status-badge normal';
+                    statusBadge.textContent = 'System Normal';
+                    statusTitle.textContent = 'All Subscriptions Active';
+                    statusDesc.textContent = 'Your Digital Twin is monitoring your subscriptions. No immediate action required.';
+                    budgetCircle.style.stroke = 'url(#gradient)';
+                }
+            },
+            
+            addSubscription() {
+                // Demo functionality
+                const names = ['Adobe CC', 'Figma Pro', 'GitHub Copilot', 'ChatGPT Plus'];
+                const colors = ['#ff0000', '#a259ff', '#6e5494', '#10a37f'];
+                const icons = ['🎨', '🎨', '💻', '🤖'];
+                
+                const randomIdx = Math.floor(Math.random() * names.length);
+                const newSub = {
+                    id: Date.now(),
+                    name: names[randomIdx],
+                    price: Math.floor(Math.random() * 20) + 5,
+                    daysLeft: Math.floor(Math.random() * 30),
+                    totalDays: 30,
+                    color: colors[randomIdx],
+                    icon: icons[randomIdx],
+                    split: Math.random() > 0.7,
+                    studentDiscount: Math.random() > 0.5
+                };
+                
+                store.state.subscriptions.push(newSub);
+                this.renderSubscriptions();
+                this.updateRobotMood();
+                
+                // Animate budget update
+                const currentSpent = store.state.budget.spent;
+                store.updateBudget(currentSpent + newSub.price);
+                this.updateBudgetChart();
+            },
+            
+            updateBudgetChart() {
+                const percent = (store.state.budget.spent / store.state.budget.limit) * 100;
+                const circle = this._els ? this._els.budgetCircle : document.getElementById('budget-circle');
+                const pctEl  = this._els ? this._els.budgetPct   : document.getElementById('budget-percent');
+                const offset = 565 - (565 * percent / 100);
+                circle.style.strokeDashoffset = offset;
+                pctEl.textContent = Math.round(percent) + '%';
+            },
+            
+            setupEventListeners() {
+                // Handle browser back/forward buttons
+                window.addEventListener('popstate', () => {
+                    const hash = window.location.hash.slice(1) || 'dashboard';
+                    router.navigate(hash);
+                });
+                
+                // Budget updates
+                store.subscribe('budgetUpdated', () => {
+                    this.updateBudgetChart();
+                });
+            }
+        };
+
+        // Initialize App when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            
+            // Initial budget chart setup
+            app.updateBudgetChart();
+        });
+
+        // Expose to global scope for debugging
+        window.app = app;
+        window.router = router;
+        window.store = store;
+        window.ui = ui;
+    </script>
+</body>
+</html>

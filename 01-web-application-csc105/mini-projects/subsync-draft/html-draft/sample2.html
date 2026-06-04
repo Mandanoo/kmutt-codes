@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubScript — Subscription Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b0f1e;
+    --navy-mid: #111827;
+    --slate-purple: #1e1b3a;
+    --purple-card: #16132e;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.09);
+    --blue-glow: #3b8bff;
+    --blue-soft: #6baeff;
+    --accent-red: #ff4757;
+    --accent-green: #2ecc71;
+    --accent-gold: #ffd32a;
+    --accent-purple: #a855f7;
+    --text-primary: #e8eaf6;
+    --text-muted: #7b82a6;
+    --card-radius: 16px;
+    --content-max-width: 1180px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,139,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -150px; right: 100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(168,85,247,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SIDEBAR ─────────────────────────── */
+  .sidebar {
+    width: 72px;
+    background: rgba(17,24,39,0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    gap: 8px;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+    transition: width 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .sidebar:hover {
+    width: 200px;
+  }
+
+  .logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--blue-glow), var(--accent-purple));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: white;
+    margin-bottom: 24px;
+    box-shadow: 0 0 20px rgba(59,139,255,0.4);
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    width: calc(100% - 16px);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    gap: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text-muted);
+    position: relative;
+  }
+  .nav-item.active {
+    background: rgba(59,139,255,0.15);
+    color: var(--blue-soft);
+    box-shadow: inset 0 0 0 1px rgba(59,139,255,0.25);
+  }
+  .nav-item:hover:not(.active) {
+    background: var(--glass);
+    color: var(--text-primary);
+  }
+  .nav-item svg { flex-shrink: 0; width: 20px; height: 20px; }
+  .nav-label {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s ease 0.05s;
+  }
+  .sidebar:hover .nav-label { opacity: 1; }
+
+  .nav-divider {
+    width: calc(100% - 24px);
+    height: 1px;
+    background: var(--glass-border);
+    margin: 8px 0;
+  }
+
+  /* ── MAIN CONTENT ─────────────────────── */
+  .main {
+    margin-left: 72px;
+    width: calc(100% - 72px);
+    flex: 1;
+    padding: 32px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .main-inner {
+    width: 100%;
+    max-width: var(--content-max-width);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ── HEADER ──────────────────────────── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .search-bar {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .search-bar:hover { border-color: rgba(255,255,255,0.15); }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, var(--blue-glow));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 0 2px rgba(168,85,247,0.3);
+  }
+
+  /* ── TOP ROW ─────────────────────────── */
+  .top-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 260px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .stat-card {
+    background: rgba(22,19,46,0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s, border-color 0.2s;
+    contain: layout style;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.14);
+  }
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .delta-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+  .delta-up { background: rgba(46,204,113,0.15); color: var(--accent-green); }
+  .delta-down { background: rgba(255,71,87,0.15); color: var(--accent-red); }
+
+  /* ── BURN RATE CHART ──────────────────── */
+  .burn-card {
+    background: rgba(22,19,46,0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .burn-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(59,139,255,0.12), transparent 70%);
+  }
+  .burn-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    align-self: flex-start;
+    margin-bottom: 12px;
+  }
+  .donut-wrap {
+    position: relative;
+    width: 100px; height: 100px;
+  }
+  .donut-wrap svg { transform: rotate(-90deg); }
+  .donut-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .donut-center .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .donut-center .cap {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .burn-legend {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    width: 100%;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  /* ── MASCOT HERO BANNER ───────────────── */
+  .mascot-banner {
+    background: linear-gradient(135deg, rgba(22,19,46,0.9) 0%, rgba(30,27,58,0.9) 100%);
+    border: 1px solid rgba(255,71,87,0.25);
+    border-radius: var(--card-radius);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(255,71,87,0.08);
+  }
+  .mascot-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent 60%, rgba(255,71,87,0.04) 100%);
+  }
+  .alert-dot {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-red);
+    box-shadow: 0 0 10px var(--accent-red);
+    animation: pulse-red 2s infinite;
+  }
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 8px var(--accent-red); }
+    50% { box-shadow: 0 0 20px var(--accent-red), 0 0 40px rgba(255,71,87,0.3); }
+  }
+
+  /* Robot SVG */
+  .robot-container {
+    flex-shrink: 0;
+    position: relative;
+  }
+  .robot-svg {
+    width: 80px;
+    filter: drop-shadow(0 0 14px rgba(59,139,255,0.5));
+    animation: robot-float 3s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes robot-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .banner-content { flex: 1; }
+  .banner-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,71,87,0.12);
+    border: 1px solid rgba(255,71,87,0.3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent-red);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .banner-content h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .banner-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .banner-action {
+    background: rgba(255,71,87,0.15);
+    border: 1px solid rgba(255,71,87,0.35);
+    color: var(--accent-red);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+  }
+  .banner-action:hover {
+    background: rgba(255,71,87,0.25);
+    box-shadow: 0 0 16px rgba(255,71,87,0.2);
+  }
+
+  /* ── CONTENT GRID ─────────────────────── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+  }
+
+  /* ── SUBSCRIPTION CARDS ───────────────── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .section-action {
+    font-size: 12px;
+    color: var(--blue-soft);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .section-action:hover { text-decoration: underline; }
+
+  .subs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .sub-card {
+    background: rgba(22,19,46,0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    contain: layout style;
+    will-change: transform;
+  }
+  .sub-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.15);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .sub-card.urgent {
+    border-color: rgba(255,71,87,0.3);
+    box-shadow: 0 0 20px rgba(255,71,87,0.06);
+  }
+  .sub-card.urgent:hover {
+    border-color: rgba(255,71,87,0.5);
+    box-shadow: 0 8px 32px rgba(255,71,87,0.15);
+  }
+
+  .sub-card-glow {
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .sub-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .sub-info { display: flex; align-items: center; gap: 10px; }
+  .sub-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .sub-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .sub-category {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .badge-row {
+    display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .badge {
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .badge-split { background: rgba(59,139,255,0.15); color: var(--blue-soft); border: 1px solid rgba(59,139,255,0.25); }
+  .badge-student { background: rgba(255,211,42,0.12); color: var(--accent-gold); border: 1px solid rgba(255,211,42,0.25); }
+  .badge-urgent { background: rgba(255,71,87,0.12); color: var(--accent-red); border: 1px solid rgba(255,71,87,0.25); }
+
+  .sub-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .sub-price span { font-size: 10px; font-weight: 400; color: var(--text-muted); }
+
+  /* Per-service accent classes */
+  .card-netflix  { --card-accent: #e50914; --card-icon-bg: rgba(229,9,20,0.15);   --fill-grad: linear-gradient(90deg,#ff4757,#ff6b7a); }
+  .card-spotify  { --card-accent: #1db954; --card-icon-bg: rgba(29,185,84,0.15);  --fill-grad: linear-gradient(90deg,#1db954,#52e891); }
+  .card-canva    { --card-accent: #a855f7; --card-icon-bg: rgba(168,85,247,0.15); --fill-grad: linear-gradient(90deg,#a855f7,#c084fc); }
+  .card-adobe    { --card-accent: #ff6b35; --card-icon-bg: rgba(255,107,53,0.15); --fill-grad: linear-gradient(90deg,#ff4757,#ff6b35); }
+  .card-github   { --card-accent: #6baeff; --card-icon-bg: rgba(107,174,255,0.15); --fill-grad: linear-gradient(90deg,#6baeff,#93c5fd); }
+  .card-youtube  { --card-accent: #ffd32a; --card-icon-bg: rgba(255,211,42,0.12); --fill-grad: linear-gradient(90deg,#ffd32a,#ffe066); }
+
+  .sub-card-glow    { background: var(--card-accent, #6baeff); }
+  .card-icon-themed { background: var(--card-icon-bg, rgba(255,255,255,0.1)); }
+  .fill-themed      { background: var(--fill-grad); width: var(--fill-width, 0%); }
+
+  /* Progress fill width utilities */
+  .fill-5  { --fill-width:  5%; }
+  .fill-10 { --fill-width: 10%; }
+  .fill-40 { --fill-width: 40%; }
+  .fill-60 { --fill-width: 60%; }
+  .fill-80 { --fill-width: 80%; }
+  .fill-90 { --fill-width: 90%; }
+
+  .legend-dot--used      { background: var(--blue-glow); }
+  .legend-dot--remaining { background: rgba(255,255,255,0.12); }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .progress-days { color: var(--text-primary); font-weight: 500; }
+  .progress-track {
+    height: 5px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  /* ── SIDEBAR WIDGETS ──────────────────── */
+  .widgets-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .widget {
+    background: rgba(22,19,46,0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    contain: layout style;
+  }
+  .widget-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Upcoming reminders */
+  .reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .reminder-item:last-child { border-bottom: none; }
+  .reminder-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .reminder-info { flex: 1; }
+  .reminder-name { font-size: 12px; font-weight: 500; }
+  .reminder-date { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .reminder-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Split summary */
+  .split-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .split-row:last-child { border-bottom: none; }
+  .split-people { display: flex; align-items: center; }
+  .split-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    margin-left: -6px;
+    font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+  .split-avatar:first-child { margin-left: 0; }
+  .split-name { font-size: 12px; font-weight: 500; }
+  .split-saving { font-size: 11px; color: var(--accent-green); }
+
+  /* ── BOTTOM BAR ───────────────────────── */
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(22,19,46,0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 14px 20px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .add-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--blue-glow), var(--accent-purple));
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(59,139,255,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .add-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(59,139,255,0.5);
+  }
+  .total-bar {
+    display: flex; align-items: center; gap: 20px;
+  }
+  .total-item { text-align: right; }
+  .total-item .lbl { font-size: 11px; color: var(--text-muted); }
+  .total-item .val { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+
+  /* ── TOOLTIP ─────────────────────────── */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%; transform: translateX(-50%);
+    background: rgba(30,27,58,0.95);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 99;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Split summary footer / bottom bar utilities */
+  .split-summary-footer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .split-footer-label { font-size: 12px; color: var(--text-muted); }
+  .split-footer-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-green);
+  }
+
+  .total-divider { width: 1px; height: 36px; background: var(--glass-border); }
+  .val-primary { color: var(--blue-soft); }
+  .val-muted   { color: var(--text-muted); text-decoration: line-through; font-size: 15px; }
+  .val-savings { color: var(--accent-green); }
+
+  .reminder-urgent { color: var(--accent-red); }
+  .reminder-icon-adobe   { background: rgba(255,71,87,0.12); }
+  .reminder-icon-netflix { background: rgba(229,9,20,0.12); }
+  .reminder-icon-yt      { background: rgba(255,211,42,0.12); }
+  .reminder-icon-spotify { background: rgba(29,185,84,0.12); }
+
+  .split-avatar-purple { background: linear-gradient(135deg,#a855f7,#6366f1); }
+  .split-avatar-cyan   { background: linear-gradient(135deg,#3b8bff,#06b6d4); }
+  .split-avatar-green  { background: linear-gradient(135deg,#2ecc71,#10b981); }
+  .split-avatar-fire   { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+  @media (max-width: 1100px) {
+    .top-row { grid-template-columns: 1fr 1fr; }
+    .content-grid { grid-template-columns: 1fr; }
+    .widgets-col { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .main { padding: 16px; }
+    .subs-grid { grid-template-columns: 1fr; }
+    .top-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Entrance animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .header        { animation: fadeUp 0.4s ease both; }
+  .top-row       { animation: fadeUp 0.4s 0.08s ease both; }
+  .mascot-banner { animation: fadeUp 0.4s 0.15s ease both; }
+  .content-grid  { animation: fadeUp 0.4s 0.22s ease both; }
+  .bottom-bar    { animation: fadeUp 0.4s 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">SS</div>
+
+  <div class="nav-item active" data-tip="Dashboard">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    <span class="nav-label">Dashboard</span>
+  </div>
+
+  <div class="nav-item" data-tip="Split-Pay">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/>
+      <path d="M2 21c0-4 3-7 7-7h6c4 0 7 3 7 7"/>
+      <path d="M12 14v7m-3-3l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="nav-label">Split-Pay</span>
+  </div>
+
+  <div class="nav-item" data-tip="Reminders">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path d="M15 17H20L18.595 15.595A1.8 1.8 0 0118 14.38V11a6 6 0 10-12 0v3.38a1.8 1.8 0 01-.595 1.425L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="nav-label">Reminders</span>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-item" data-tip="Settings">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="nav-label">Settings</span>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
+     MAIN
+═══════════════════════════════════════ -->
+<main class="main">
+  <div class="main-inner">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>SubScript</h1>
+      <p>Tuesday, 24 February 2026 — 3 alerts pending</p>
+    </div>
+    <div class="header-right">
+      <div class="search-bar">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Search subscriptions…
+      </div>
+      <div class="avatar">AJ</div>
+    </div>
+  </div>
+
+  <!-- Top Row Stats -->
+  <div class="top-row">
+    <div class="stat-card">
+      <div class="stat-label">
+        <svg width="12" height="12" fill="none" stroke="#7b82a6" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg>
+        Monthly Spend
+      </div>
+      <div class="stat-value">$24.97</div>
+      <div class="stat-sub">of $30.00 budget</div>
+      <div class="delta-badge delta-down">↑ $3.99 vs last month</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">
+        <svg width="12" height="12" fill="none" stroke="#7b82a6" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Active Subs
+      </div>
+      <div class="stat-value val-primary">6</div>
+      <div class="stat-sub">across 4 categories</div>
+      <div class="delta-badge delta-up">↓ 1 cancelled this cycle</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">
+        <svg width="12" height="12" fill="none" stroke="#7b82a6" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Split Savings
+      </div>
+      <div class="stat-value val-savings">$8.66</div>
+      <div class="stat-sub">shared with 2 roommates</div>
+      <div class="delta-badge delta-up">↑ Saving this cycle</div>
+    </div>
+
+    <!-- Burn Rate Donut -->
+    <div class="burn-card">
+      <div class="burn-title">Burn Rate</div>
+      <div class="donut-wrap">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+          <!-- 83% = 238.76 dasharray of 238.76 -->
+          <circle cx="50" cy="50" r="38" fill="none"
+            stroke="url(#burnGrad)" stroke-width="10"
+            stroke-dasharray="238.76" stroke-dashoffset="40.6"
+            stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="burnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3b8bff"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="donut-center">
+          <div class="val">83%</div>
+          <div class="cap">of cap</div>
+        </div>
+      </div>
+      <div class="burn-legend">
+        <div class="legend-item"><div class="legend-dot legend-dot--used"></div>Used $24.97</div>
+        <div class="legend-item"><div class="legend-dot legend-dot--remaining"></div>Left $5.03</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mascot Alert Banner -->
+  <div class="mascot-banner">
+    <div class="alert-dot"></div>
+
+    <!-- Robot SVG mascot holding red flag -->
+    <div class="robot-container">
+      <svg class="robot-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="headGrad" x1="20" y1="18" x2="60" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#d0d8f0"/>
+            <stop offset="100%" stop-color="#9aa5c0"/>
+          </linearGradient>
+          <linearGradient id="bodyGrad" x1="15" y1="55" x2="65" y2="90" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c0c8e0"/>
+            <stop offset="100%" stop-color="#8890aa"/>
+          </linearGradient>
+          <linearGradient id="visorGrad" x1="25" y1="24" x2="55" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#3b8bff"/>
+          </linearGradient>
+          <linearGradient id="flagGrad" x1="12" y1="14" x2="30" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="white"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Antenna -->
+        <line x1="40" y1="8" x2="40" y2="18" stroke="#6baeff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="40" cy="6" r="4" fill="#6baeff" opacity="0.9"/>
+        <circle cx="40" cy="6" r="6" fill="none" stroke="#6baeff" stroke-width="1" opacity="0.3">
+          <animate attributeName="r" values="6;10;6" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- Head -->
+        <rect x="20" y="18" width="40" height="32" rx="8" fill="url(#headGrad)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+
+        <!-- Visor -->
+        <rect x="25" y="24" width="30" height="16" rx="5" fill="url(#visorGrad)" opacity="0.9"/>
+        <!-- Visor glow -->
+        <rect x="25" y="24" width="30" height="16" rx="5" fill="none" stroke="#6baeff" stroke-width="1" opacity="0.6"/>
+        <!-- Eyes in visor -->
+        <circle cx="34" cy="32" r="3.5" fill="white" opacity="0.9"/>
+        <circle cx="46" cy="32" r="3.5" fill="white" opacity="0.9"/>
+        <circle cx="34" cy="32" r="2" fill="#1e40af"/>
+        <circle cx="46" cy="32" r="2" fill="#1e40af"/>
+        <circle cx="35" cy="31" r="0.8" fill="white"/>
+        <circle cx="47" cy="31" r="0.8" fill="white"/>
+
+        <!-- Mouth panel -->
+        <rect x="28" y="43" width="24" height="4" rx="2" fill="rgba(0,0,0,0.2)"/>
+        <rect x="30" y="44" width="4" height="2" rx="1" fill="#6baeff" opacity="0.8"/>
+        <rect x="36" y="44" width="4" height="2" rx="1" fill="#6baeff" opacity="0.8"/>
+        <rect x="42" y="44" width="4" height="2" rx="1" fill="#6baeff" opacity="0.8"/>
+
+        <!-- Body -->
+        <rect x="15" y="52" width="50" height="36" rx="8" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+        <!-- Chest panel -->
+        <rect x="22" y="58" width="36" height="20" rx="5" fill="rgba(0,0,0,0.2)"/>
+        <!-- Status lights -->
+        <circle cx="30" cy="65" r="3" fill="#ff4757">
+          <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="40" cy="65" r="3" fill="#ffd32a"/>
+        <circle cx="50" cy="65" r="3" fill="rgba(255,255,255,0.2)"/>
+        <!-- Horizontal bar -->
+        <rect x="26" y="72" width="28" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+        <rect x="26" y="72" width="18" height="3" rx="1.5" fill="#6baeff" opacity="0.7"/>
+
+        <!-- Left arm (raised holding flag) -->
+        <rect x="2" y="50" width="12" height="8" rx="4" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1" transform="rotate(-40 8 54)"/>
+
+        <!-- Right arm (down) -->
+        <rect x="66" y="55" width="12" height="8" rx="4" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+        <!-- Flag pole (from left hand area) -->
+        <line x1="12" y1="38" x2="12" y2="14" stroke="#c0c8e0" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Red Flag -->
+        <polygon points="12,14 30,18 12,24" fill="#ff4757"/>
+        <polygon points="12,14 30,18 12,24" fill="url(#flagGrad)" opacity="0.3"/>
+
+        <!-- Legs -->
+        <rect x="22" y="88" width="14" height="10" rx="5" fill="#9aa5c0"/>
+        <rect x="44" y="88" width="14" height="10" rx="5" fill="#9aa5c0"/>
+      </svg>
+    </div>
+
+    <div class="banner-content">
+      <div class="banner-tag">
+        <svg width="10" height="10" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 3a1 1 0 011 1v4a1 1 0 11-2 0V6a1 1 0 011-1zm0 8a1.25 1.25 0 110-2.5A1.25 1.25 0 0110 13z"/></svg>
+        Digital Twin Alert
+      </div>
+      <h2>⚠ Trial Ending in 3 Days — Adobe Creative Cloud</h2>
+      <p>Your free trial expires on Feb 27. You'll be auto-charged $54.99/month unless cancelled. A student discount of $19.99/mo is available with your .edu email.</p>
+    </div>
+
+    <button class="banner-action">Review Now →</button>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+
+    <!-- Subscription Cards -->
+    <div class="cards-section">
+      <div class="section-header">
+        <span class="section-title">Active Subscriptions</span>
+        <span class="section-action">Manage all ›</span>
+      </div>
+      <div class="subs-grid">
+
+        <!-- Netflix -->
+        <div class="sub-card urgent card-netflix">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">🎬</div>
+              <div>
+                <div class="sub-name">Netflix</div>
+                <div class="sub-category">Entertainment</div>
+                <div class="badge-row">
+                  <span class="badge badge-split">👥 Split-Pay</span>
+                  <span class="badge badge-urgent">⚑ 3 days</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$5.50<br><span>/mo your share</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Renews Mar 1</span>
+              <span class="progress-days">3 days left</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-10"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spotify -->
+        <div class="sub-card card-spotify">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">🎵</div>
+              <div>
+                <div class="sub-name">Spotify</div>
+                <div class="sub-category">Music</div>
+                <div class="badge-row">
+                  <span class="badge badge-student">✦ Student</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$5.99<br><span>/mo</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Renews Mar 14</span>
+              <span class="progress-days">18 days left</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-60"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canva -->
+        <div class="sub-card card-canva">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">🎨</div>
+              <div>
+                <div class="sub-name">Canva Pro</div>
+                <div class="sub-category">Design Tools</div>
+                <div class="badge-row">
+                  <span class="badge badge-student">✦ Student</span>
+                  <span class="badge badge-split">👥 Split-Pay</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$4.16<br><span>/mo your share</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Renews Mar 20</span>
+              <span class="progress-days">24 days left</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-80"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adobe (trial) -->
+        <div class="sub-card urgent card-adobe">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">🖥️</div>
+              <div>
+                <div class="sub-name">Adobe CC</div>
+                <div class="sub-category">Creative Suite</div>
+                <div class="badge-row">
+                  <span class="badge badge-urgent">⚑ Trial</span>
+                  <span class="badge badge-student">✦ Discount avail.</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$54.99<br><span>/mo after trial</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Trial ends Feb 27</span>
+              <span class="progress-days reminder-urgent">3 days!</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub -->
+        <div class="sub-card card-github">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">🐙</div>
+              <div>
+                <div class="sub-name">GitHub Pro</div>
+                <div class="sub-category">Development</div>
+                <div class="badge-row">
+                  <span class="badge badge-student">✦ Student Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$0.00<br><span>/mo student</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Renews May 1</span>
+              <span class="progress-days">64 days left</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-90"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube Premium -->
+        <div class="sub-card card-youtube">
+          <div class="sub-card-glow"></div>
+          <div class="sub-card-top">
+            <div class="sub-info">
+              <div class="sub-icon card-icon-themed">▶️</div>
+              <div>
+                <div class="sub-name">YouTube Premium</div>
+                <div class="sub-category">Entertainment</div>
+                <div class="badge-row">
+                  <span class="badge badge-split">👥 Split-Pay</span>
+                </div>
+              </div>
+            </div>
+            <div class="sub-price">$4.66<br><span>/mo your share</span></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span>Renews Mar 8</span>
+              <span class="progress-days">12 days left</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill fill-themed fill-40"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Widgets -->
+    <div class="widgets-col">
+
+      <!-- Upcoming Reminders -->
+      <div class="widget">
+        <div class="widget-title">
+          <svg width="14" height="14" fill="none" stroke="var(--blue-soft)" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17H20L18.595 15.595A1.8 1.8 0 0118 14.38V11a6 6 0 10-12 0v3.38a1.8 1.8 0 01-.595 1.425L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Upcoming Renewals
+        </div>
+
+        <div class="reminder-item">
+          <div class="reminder-icon reminder-icon-adobe">🖥️</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Adobe CC (Trial)</div>
+            <div class="reminder-date reminder-urgent">Feb 27 — 3 days</div>
+          </div>
+          <div class="reminder-amount reminder-urgent">$54.99</div>
+        </div>
+
+        <div class="reminder-item">
+          <div class="reminder-icon reminder-icon-netflix">🎬</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Netflix</div>
+            <div class="reminder-date">Mar 1 — 5 days</div>
+          </div>
+          <div class="reminder-amount">$5.50</div>
+        </div>
+
+        <div class="reminder-item">
+          <div class="reminder-icon reminder-icon-yt">▶️</div>
+          <div class="reminder-info">
+            <div class="reminder-name">YouTube Premium</div>
+            <div class="reminder-date">Mar 8 — 12 days</div>
+          </div>
+          <div class="reminder-amount">$4.66</div>
+        </div>
+
+        <div class="reminder-item">
+          <div class="reminder-icon reminder-icon-spotify">🎵</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Spotify</div>
+            <div class="reminder-date">Mar 14 — 18 days</div>
+          </div>
+          <div class="reminder-amount">$5.99</div>
+        </div>
+      </div>
+
+      <!-- Split-Pay Summary -->
+      <div class="widget">
+        <div class="widget-title">
+          <svg width="14" height="14" fill="none" stroke="var(--accent-green)" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Split-Pay Summary
+        </div>
+
+        <div class="split-row">
+          <div>
+            <div class="split-name">Netflix</div>
+            <div class="split-saving">You save $10.49/mo</div>
+          </div>
+          <div class="split-people">
+            <div class="split-avatar split-avatar-purple">JK</div>
+            <div class="split-avatar split-avatar-cyan">MR</div>
+            <div class="split-avatar split-avatar-green">+1</div>
+          </div>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <div class="split-name">YouTube Premium</div>
+            <div class="split-saving">You save $9.33/mo</div>
+          </div>
+          <div class="split-people">
+            <div class="split-avatar split-avatar-purple">JK</div>
+            <div class="split-avatar split-avatar-fire">SA</div>
+          </div>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <div class="split-name">Canva Pro</div>
+            <div class="split-saving">You save $8.82/mo</div>
+          </div>
+          <div class="split-people">
+            <div class="split-avatar split-avatar-cyan">MR</div>
+            <div class="split-avatar split-avatar-green">LS</div>
+          </div>
+        </div>
+
+        <div class="split-summary-footer">
+          <span class="split-footer-label">Total saved this month</span>
+          <span class="split-footer-value">$28.64</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottom-bar">
+    <button class="add-btn">
+      <svg width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      Add Subscription
+    </button>
+    <div class="total-bar">
+      <div class="total-item">
+        <div class="lbl">Your actual monthly cost</div>
+        <div class="val val-primary">$24.97</div>
+      </div>
+      <div class="total-divider"></div>
+      <div class="total-item">
+        <div class="lbl">Without splitting &amp; discounts</div>
+        <div class="val val-muted">$81.92</div>
+      </div>
+      <div class="total-divider"></div>
+      <div class="total-item">
+        <div class="lbl">Savings</div>
+        <div class="val val-savings">$56.95</div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</main>
+
+<script>
+  // Sidebar expand/collapse on touch devices
+  const sidebar = document.querySelector('.sidebar');
+  sidebar.addEventListener('click', () => {
+    if (window.innerWidth <= 768) {
+      sidebar.classList.toggle('expanded');
+    }
+  });
+
+  // Animate progress bars as soon as DOM is ready (no need to wait for images)
+  document.addEventListener('DOMContentLoaded', () => {
+    const fills = document.querySelectorAll('.progress-fill');
+    fills.forEach(f => {
+      const target = getComputedStyle(f).getPropertyValue('--fill-width').trim();
+      if (!target) return;
+      f.style.setProperty('--fill-width', '0%');
+      setTimeout(() => {
+        f.style.setProperty('--fill-width', target);
+        f.addEventListener('transitionend', () => f.style.removeProperty('--fill-width'), { once: true });
+      }, 200);
+    });
+
+    // Cache nav items once, reuse on every click
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

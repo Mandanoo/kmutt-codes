@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBSYNC - Avatar Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+        }
+
+        /* Robot Container Animations */
+        .robot-container {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Eye Animations */
+        .eye {
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 96%, 100% { transform: scaleY(1); }
+            98% { transform: scaleY(0.1); }
+        }
+
+        /* Eye Glow Effects */
+        .eye-glow {
+            filter: drop-shadow(0 0 10px currentColor);
+            transition: all 0.5s ease;
+        }
+
+        /* State-specific colors */
+        .state-normal { color: #2dd4bf; }
+        .state-warning { color: #f59e0b; }
+        .state-alert { color: #ef4444; }
+        .state-success { color: #10b981; }
+
+        /* Flag Animation */
+        .flag-wave {
+            animation: wave 2s ease-in-out infinite;
+            transform-origin: bottom left;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Pulse animation for alerts */
+        .pulse-alert {
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+        }
+
+        /* Smooth transitions */
+        .transition-all-custom {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Grid Background */
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Speech Bubble */
+        .speech-bubble {
+            position: relative;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+    </style>
+</head>
+<body class="bg-grid text-white overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="w-full p-6 flex justify-between items-center backdrop-blur-sm bg-slate-900/50 border-b border-slate-700/50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-teal-400 to-blue-600 rounded-xl flex items-center justify-center font-bold text-xl shadow-lg shadow-teal-500/20">
+                S
+            </div>
+            <span class="text-2xl font-bold tracking-tight bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent">
+                SUBSYNC
+            </span>
+        </div>
+        <div class="text-sm text-slate-400">Avatar Prototype</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-12 flex flex-col lg:flex-row gap-12 items-center justify-center min-h-[80vh]">
+        
+        <!-- Left Side: Avatar Display -->
+        <div class="flex-1 flex flex-col items-center justify-center relative">
+            
+            <!-- Speech Bubble -->
+            <div id="speechBubble" class="speech-bubble mb-8 bg-white text-slate-800 px-6 py-4 rounded-2xl shadow-2xl max-w-xs text-center font-medium z-10">
+                Welcome to SUBSYNC! I'm here to help you track all your subscriptions.
+            </div>
+
+            <!-- Robot Avatar SVG -->
+            <div class="robot-container relative" id="robotContainer">
+                <!-- Alert Ring (hidden by default) -->
+                <div id="alertRing" class="absolute inset-0 rounded-full pulse-alert opacity-0 transition-opacity duration-500"></div>
+                
+                <svg width="300" height="400" viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-2xl">
+                    <!-- Shadow -->
+                    <ellipse cx="150" cy="380" rx="80" ry="20" fill="#000" opacity="0.2" class="animate-pulse"/>
+                    
+                    <!-- Body -->
+                    <path id="robotBody" d="M100 200 Q100 180 120 180 H180 Q200 180 200 200 V320 Q200 350 170 350 H130 Q100 350 100 320 Z" 
+                          fill="#1e3a5f" stroke="#2dd4bf" stroke-width="3" class="transition-all-custom"/>
+                    
+                    <!-- Body Glow -->
+                    <circle cx="150" cy="280" r="30" fill="#2dd4bf" opacity="0.2" class="animate-pulse"/>
+                    
+                    <!-- Head -->
+                    <circle id="robotHead" cx="150" cy="140" r="70" fill="#1e3a5f" stroke="#2dd4bf" stroke-width="3" class="transition-all-custom"/>
+                    
+                    <!-- Antenna -->
+                    <line x1="150" y1="70" x2="150" y2="40" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+                    <circle id="antennaLight" cx="150" cy="35" r="8" fill="#2dd4bf" class="transition-all-custom animate-pulse"/>
+                    
+                    <!-- Eyes Container -->
+                    <g id="eyesGroup">
+                        <!-- Left Eye -->
+                        <ellipse cx="120" cy="140" rx="20" ry="25" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+                        <ellipse id="leftEye" cx="120" cy="140" rx="12" ry="18" fill="#2dd4bf" class="eye eye-glow state-normal transition-all-custom"/>
+                        
+                        <!-- Right Eye -->
+                        <ellipse cx="180" cy="140" rx="20" ry="25" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+                        <ellipse id="rightEye" cx="180" cy="140" rx="12" ry="18" fill="#2dd4bf" class="eye eye-glow state-normal transition-all-custom"/>
+                    </g>
+                    
+                    <!-- Mouth -->
+                    <path id="mouth" d="M135 170 Q150 180 165 170" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" fill="none" class="transition-all-custom"/>
+                    
+                    <!-- Left Arm -->
+                    <path id="leftArm" d="M100 250 Q70 280 80 310" stroke="#1e3a5f" stroke-width="12" stroke-linecap="round" fill="none" class="transition-all-custom"/>
+                    <circle cx="80" cy="315" r="10" fill="#2dd4bf" class="transition-all-custom hand-color"/>
+                    
+                    <!-- Right Arm (Holding Flag in Alert Mode) -->
+                    <g id="rightArmGroup">
+                        <path id="rightArm" d="M200 250 Q230 280 220 310" stroke="#1e3a5f" stroke-width="12" stroke-linecap="round" fill="none" class="transition-all-custom"/>
+                        <circle cx="220" cy="315" r="10" fill="#2dd4bf" class="transition-all-custom hand-color"/>
+                        
+                        <!-- Red Flag (Hidden by default) -->
+                        <g id="redFlag" class="opacity-0 transition-all-custom" style="transform-origin: 220px 315px;">
+                            <line x1="220" y1="315" x2="220" y2="220" stroke="#8B4513" stroke-width="4"/>
+                            <path d="M220 220 L280 240 L220 260 Z" fill="#ef4444" class="flag-wave"/>
+                            <text x="240" y="245" font-size="20" fill="white" font-weight="bold" text-anchor="middle">!</text>
+                        </g>
+                    </g>
+
+                    <!-- Badge/Logo on Body -->
+                    <rect x="135" y="260" width="30" height="30" rx="8" fill="#2dd4bf" opacity="0.3"/>
+                    <text x="150" y="280" font-size="16" fill="#2dd4bf" text-anchor="middle" font-weight="bold">S</text>
+                </svg>
+            </div>
+
+            <!-- Status Indicator -->
+            <div class="mt-8 flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700">
+                <div id="statusDot" class="w-3 h-3 rounded-full bg-teal-400 animate-pulse"></div>
+                <span id="statusText" class="text-sm font-medium text-slate-300">All systems normal</span>
+            </div>
+        </div>
+
+        <!-- Right Side: Control Panel -->
+        <div class="flex-1 w-full max-w-md">
+            <div class="bg-slate-800/50 backdrop-blur-xl rounded-3xl p-8 border border-slate-700 shadow-2xl">
+                <h2 class="text-2xl font-bold mb-6 text-white">Avatar States</h2>
+                <p class="text-slate-400 mb-6 text-sm">Click to preview different states of your SUBSYNC assistant</p>
+
+                <div class="space-y-3">
+                    <!-- Normal State -->
+                    <button onclick="setState('normal')" class="w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all hover:scale-[1.02] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-teal-400/50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-teal-400/20 flex items-center justify-center text-2xl">😊</div>
+                            <div>
+                                <h3 class="font-semibold text-white group-hover:text-teal-400 transition-colors">Normal</h3>
+                                <p class="text-sm text-slate-400">Default friendly state</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Warning State -->
+                    <button onclick="setState('warning')" class="w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all hover:scale-[1.02] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-amber-400/50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-amber-400/20 flex items-center justify-center text-2xl">⚠️</div>
+                            <div>
+                                <h3 class="font-semibold text-white group-hover:text-amber-400 transition-colors">Warning</h3>
+                                <p class="text-sm text-slate-400">Renewal approaching soon</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Alert State -->
+                    <button onclick="setState('alert')" class="w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all hover:scale-[1.02] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-red-400/50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-red-400/20 flex items-center justify-center text-2xl">🚩</div>
+                            <div>
+                                <h3 class="font-semibold text-white group-hover:text-red-400 transition-colors">Alert</h3>
+                                <p class="text-sm text-slate-400">Urgent: Renewal today!</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Success State -->
+                    <button onclick="setState('success')" class="w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all hover:scale-[1.02] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-emerald-400/50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-emerald-400/20 flex items-center justify-center text-2xl">💰</div>
+                            <div>
+                                <h3 class="font-semibold text-white group-hover:text-emerald-400 transition-colors">Success</h3>
+                                <p class="text-sm text-slate-400">Money saved or goal reached</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Exam Mode -->
+                    <button onclick="setState('exam')" class="w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all hover:scale-[1.02] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-purple-400/50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-purple-400/20 flex items-center justify-center text-2xl">📚</div>
+                            <div>
+                                <h3 class="font-semibold text-white group-hover:text-purple-400 transition-colors">Exam Mode</h3>
+                                <p class="text-sm text-slate-400">Study time - review subscriptions</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Stats Preview -->
+                <div class="mt-8 pt-6 border-t border-slate-700">
+                    <h3 class="text-sm font-semibold text-slate-400 mb-4 uppercase tracking-wider">Live Stats Preview</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-700">
+                            <div class="text-2xl font-bold text-teal-400" id="activeSubs">12</div>
+                            <div class="text-xs text-slate-500">Active Subs</div>
+                        </div>
+                        <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-700">
+                            <div class="text-2xl font-bold text-white" id="monthlyCost">$147</div>
+                            <div class="text-xs text-slate-500">Monthly Cost</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feature Preview Section -->
+    <section class="container mx-auto px-4 py-12 border-t border-slate-800">
+        <h2 class="text-3xl font-bold text-center mb-12 bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent">
+            How It Works in Your UI
+        </h2>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-slate-800/30 rounded-2xl p-6 border border-slate-700 hover:border-teal-400/30 transition-all">
+                <div class="w-12 h-12 bg-teal-400/20 rounded-xl flex items-center justify-center mb-4 text-2xl">👋</div>
+                <h3 class="font-bold text-lg mb-2">Welcome State</h3>
+                <p class="text-slate-400 text-sm">Avatar greets users on dashboard with friendly wave and subscription summary.</p>
+            </div>
+            
+            <div class="bg-slate-800/30 rounded-2xl p-6 border border-slate-700 hover:border-amber-400/30 transition-all">
+                <div class="w-12 h-12 bg-amber-400/20 rounded-xl flex items-center justify-center mb-4 text-2xl">⏰</div>
+                <h3 class="font-bold text-lg mb-2">Smart Reminders</h3>
+                <p class="text-slate-400 text-sm">Changes expression and waves flag when renewals approach - impossible to miss.</p>
+            </div>
+            
+            <div class="bg-slate-800/30 rounded-2xl p-6 border border-slate-700 hover:border-emerald-400/30 transition-all">
+                <div class="w-12 h-12 bg-emerald-400/20 rounded-xl flex items-center justify-center mb-4 text-2xl">🎯</div>
+                <h3 class="font-bold text-lg mb-2">Goal Tracking</h3>
+                <p class="text-slate-400 text-sm">Celebrates with users when they cancel unused subs or stay under budget.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const states = {
+            normal: {
+                color: '#2dd4bf',
+                eyeColor: '#2dd4bf',
+                message: "Everything looks good! You have 3 renewals this week.",
+                status: "All systems normal",
+                statusColor: "bg-teal-400",
+                mouth: "M135 170 Q150 180 165 170",
+                flagOpacity: "0",
+                alertRing: "0",
+                bgGradient: "from-slate-900 to-slate-800"
+            },
+            warning: {
+                color: '#f59e0b',
+                eyeColor: '#f59e0b',
+                message: "Heads up! Netflix renews in 2 days ($15.99)",
+                status: "Renewal approaching",
+                statusColor: "bg-amber-400",
+                mouth: "M135 175 Q150 165 165 175",
+                flagOpacity: "0",
+                alertRing: "0",
+                bgGradient: "from-slate-900 to-amber-950"
+            },
+            alert: {
+                color: '#ef4444',
+                eyeColor: '#ef4444',
+                message: "URGENT: Adobe Creative Cloud renews TODAY! ($54.99)",
+                status: "Action required now",
+                statusColor: "bg-red-500",
+                mouth: "M140 165 Q150 155 160 165",
+                flagOpacity: "1",
+                alertRing: "1",
+                bgGradient: "from-slate-900 to-red-950"
+            },
+            success: {
+                color: '#10b981',
+                eyeColor: '#10b981',
+                message: "Great job! You saved $30 this month by canceling unused subs!",
+                status: "Savings achieved",
+                statusColor: "bg-emerald-400",
+                mouth: "M135 165 Q150 185 165 165",
+                flagOpacity: "0",
+                alertRing: "0",
+                bgGradient: "from-slate-900 to-emerald-950"
+            },
+            exam: {
+                color: '#a855f7',
+                eyeColor: '#a855f7',
+                message: "Exam mode active! Consider pausing gaming subs for the next 2 weeks?",
+                status: "Study mode enabled",
+                statusColor: "bg-purple-400",
+                mouth: "M140 170 Q150 175 160 170",
+                flagOpacity: "0",
+                alertRing: "0",
+                bgGradient: "from-slate-900 to-purple-950"
+            }
+        };
+
+        function setState(stateName) {
+            const state = states[stateName];
+            const robotHead = document.getElementById('robotHead');
+            const robotBody = document.getElementById('robotBody');
+            const leftEye = document.getElementById('leftEye');
+            const rightEye = document.getElementById('rightEye');
+            const antennaLight = document.getElementById('antennaLight');
+            const mouth = document.getElementById('mouth');
+            const redFlag = document.getElementById('redFlag');
+            const alertRing = document.getElementById('alertRing');
+            const speechBubble = document.getElementById('speechBubble');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const hands = document.querySelectorAll('.hand-color');
+
+            // Update colors
+            robotHead.style.stroke = state.color;
+            robotBody.style.stroke = state.color;
+            leftEye.style.fill = state.eyeColor;
+            rightEye.style.fill = state.eyeColor;
+            leftEye.style.color = state.eyeColor;
+            rightEye.style.color = state.eyeColor;
+            antennaLight.style.fill = state.color;
+            mouth.style.stroke = state.color;
+
+            // Update hands
+            hands.forEach(hand => hand.style.fill = state.color);
+
+            // Update mouth shape
+            mouth.setAttribute('d', state.mouth);
+
+            // Show/hide flag
+            redFlag.style.opacity = state.flagOpacity;
+            if (state.flagOpacity === "1") {
+                redFlag.querySelector('path').classList.add('flag-wave');
+            }
+
+            // Alert ring
+            alertRing.style.opacity = state.alertRing;
+
+            // Update speech bubble
+            speechBubble.classList.remove('show');
+            setTimeout(() => {
+                speechBubble.textContent = state.message;
+                speechBubble.classList.add('show');
+            }, 300);
+
+            // Update status
+            statusDot.className = `w-3 h-3 rounded-full ${state.statusColor} animate-pulse`;
+            statusText.textContent = state.status;
+
+            // Simulate stats update
+            if (stateName === 'success') {
+                document.getElementById('monthlyCost').textContent = '$117';
+                document.getElementById('monthlyCost').className = 'text-2xl font-bold text-emerald-400';
+            } else {
+                document.getElementById('monthlyCost').textContent = '$147';
+                document.getElementById('monthlyCost').className = 'text-2xl font-bold text-white';
+            }
+        }
+
+        // Initialize
+        setTimeout(() => {
+            document.getElementById('speechBubble').classList.add('show');
+        }, 500);
+
+        // Add interactive eye movement
+        document.addEventListener('mousemove', (e) => {
+            const eyes = document.querySelectorAll('.eye');
+            const rect = document.getElementById('robotContainer').getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const angleX = (e.clientX - centerX) / 50;
+            const angleY = (e.clientY - centerY) / 50;
+            
+            eyes.forEach(eye => {
+                const currentCx = parseFloat(eye.getAttribute('cx')) || (eye.id === 'leftEye' ? 120 : 180);
+                const currentCy = 140;
+                eye.setAttribute('cx', currentCx + angleX * 0.3);
+                eye.setAttribute('cy', currentCy + angleY * 0.3);
+            });
+        });
+    </script>
+</body>
+</html>

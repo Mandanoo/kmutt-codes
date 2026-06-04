@@ -1,0 +1,185 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+      provider = "prisma-client"
+      output   = "../src/generated/prisma"
+}
+
+datasource db {
+      provider = "sqlite"
+}
+
+enum BillingCycle {
+      WEEKLY
+      MONTHLY
+      QUARTERLY
+      YEARLY
+      CUSTOM
+}
+
+enum CustomIntervalUnit {
+      DAYS
+      MONTHS
+      YEARS
+}
+
+enum SubscriptionStatus {
+      ACTIVE
+      TRIAL
+      PAUSED
+      CANCELLED
+}
+
+enum PaymentStatus {
+      PENDING
+      APPROVED
+      REJECTED
+}
+
+enum ReviewMode {
+      EXAM
+      BREAK
+}
+
+enum SubscriptionUsageMode {
+      STUDY
+      PLAY
+}
+
+enum ReminderType {
+      TRIAL_ENDING_3_DAYS
+      TRIAL_ENDING_1_DAY
+      TRIAL_ENDING_TODAY
+      RENEWAL_7_DAYS
+      RENEWAL_5_DAYS
+      RENEWAL_3_DAYS
+      RENEWAL_1_DAY
+      RENEWAL_TODAY
+      REVIEW_PROMPT
+}
+
+model User {
+      id           Int      @id @default(autoincrement())
+      email        String   @unique
+      passwordHash String
+      displayName  String
+      profileImage String?
+      createdAt    DateTime @default(now())
+      updatedAt    DateTime @updatedAt
+
+      subscriptions Subscription[]
+      payments      Payment[]
+      reviewPeriods ReviewPeriod[]
+      reminders     Reminder[]
+}
+
+model Category {
+      id        Int      @id @default(autoincrement())
+      name      String   @unique
+      createdAt DateTime @default(now())
+
+      subscriptions Subscription[]
+}
+
+model Subscription {
+      id                  Int                 @id @default(autoincrement())
+      userId              Int
+      categoryId          Int
+      appName             String
+      planName            String?
+      priceCents          Int
+      currency            String              @default("THB")
+      billingCycle        BillingCycle
+      customIntervalUnit  CustomIntervalUnit?
+      customIntervalValue Int?
+      startDate           DateTime
+      nextBillingDate     DateTime
+      status              SubscriptionStatus  @default(ACTIVE)
+      isAutoPay           Boolean             @default(false)
+      usageMode           SubscriptionUsageMode?
+      trialEndsAt         DateTime?
+      notes               String?
+      cancelledAt         DateTime?
+      createdAt           DateTime            @default(now())
+      updatedAt           DateTime            @updatedAt
+
+      user         User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+      category     Category                  @relation(fields: [categoryId], references: [id])
+      participants SubscriptionParticipant[]
+      reminders    Reminder[]
+      payments     Payment[]
+
+      @@index([userId, status])
+      @@index([userId, nextBillingDate])
+      @@index([categoryId])
+}
+
+model SubscriptionParticipant {
+      id             Int          @id @default(autoincrement())
+      subscriptionId Int
+      email          String
+      createdAt      DateTime     @default(now())
+      subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+      @@unique([subscriptionId, email])
+      @@index([email])
+}
+
+model Payment {
+      id              Int           @id @default(autoincrement())
+      subscriptionId  Int
+      paidByUserId    Int
+      amountCents     Int
+      cycleDate       DateTime
+      status          PaymentStatus @default(PENDING)
+      receiptPath     String?
+      receiptMimeType String?
+      createdAt       DateTime      @default(now())
+
+      subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+      paidBy       User         @relation(fields: [paidByUserId], references: [id])
+
+      @@index([subscriptionId, cycleDate])
+}
+
+model ReviewPeriod {
+      id        Int        @id @default(autoincrement())
+      userId    Int
+      mode      ReviewMode
+      startDate DateTime
+      endDate   DateTime
+      note      String?
+      createdAt DateTime   @default(now())
+
+      user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+      reminders Reminder[]
+
+      @@index([userId, startDate, endDate])
+}
+
+model Reminder {
+      id             Int          @id @default(autoincrement())
+      userId         Int
+      subscriptionId Int?
+      reviewPeriodId Int?
+      type           ReminderType
+      title          String
+      message        String
+      triggerDate    DateTime
+      targetDate     DateTime?
+      emailedAt      DateTime?
+      readAt         DateTime?
+      dedupeKey      String       @unique
+      createdAt      DateTime     @default(now())
+
+      user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+      subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+      reviewPeriod ReviewPeriod? @relation(fields: [reviewPeriodId], references: [id], onDelete: Cascade)
+
+      @@index([userId, triggerDate])
+      @@index([subscriptionId])
+      @@index([reviewPeriodId])
+}
